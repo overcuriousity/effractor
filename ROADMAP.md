@@ -49,7 +49,7 @@ attack steps with accumulated durations.
 needs: —            cost: 4   benefit: 5
 Built and released, plan task D4 included (2026-10-01; `docs/HANDOFF.md`,
 design
-[`2026-09-30-securicad-extract-design.md`](docs/superpowers/specs/2026-09-30-securicad-extract-design.md)).
+`docs/superpowers/specs/2026-09-30-securicad-extract-design.md` in history, `git show 59f05ab:docs/superpowers/specs/2026-09-30-securicad-extract-design.md`).
 Outstanding: only the owner's walk along the extract, 5.3–5.5 figure by
 figure, on a preview, recorded in `docs/LECTURE-ACCEPTANCE.md`.
 

@@ -2,17 +2,17 @@
 
 **What to work on** is in [ROADMAP.md](ROADMAP.md): a DAG of items with
 `needs`, `cost` and `benefit`. An item is ready when everything it needs has
-been deleted; take the ready item with the best benefit/cost. The design they
-argue from is in `docs/superpowers/specs/`; a spec and its plan are deleted
-once what they describe is built (they stay readable in history, see
+been deleted; take the ready item with the best benefit/cost. Specs and plans live
+outside the repository; earlier ones stay readable in history (see
 `docs/HANDOFF.md`).
 
 **How it lands.** One branch per item, built test-first. The PR that completes
 an item deletes it from the roadmap (`scripts/dev/roadmap-done.py <id>`).
 `scripts/dev/ship.sh` does the rest: local checks, commit, PR, wait for that
-commit's CI, fast-forward `master`, wait for the release. Commits on `master`
-are signed by their author, which is why merges are fast-forwards made locally
-and never GitHub's merge button. Every push to `master` is a release.
+commit's CI, fast-forward `master`. Commits on `master` are signed by their
+author, which is why merges are fast-forwards made locally and never GitHub's
+merge button. A release is a pushed tag `vYYYY.M.N` that matches the version in
+`Cargo.toml` and a `## [YYYY.M.N]` section in `CHANGELOG.md`.
 
 **Rules the solver lives by.** Native and wasm results are bit-identical, and
 CI proves it by running the solver's tests, frozen fingerprints included, under

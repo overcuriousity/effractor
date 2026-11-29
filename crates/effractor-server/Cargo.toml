@@ -2,6 +2,7 @@
 name = "effractor-server"
 description = "The effractor binary: app shell, embedded assets, share API."
 version.workspace = true
+publish.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

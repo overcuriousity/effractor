@@ -34,5 +34,4 @@ git push -q origin master
 git push -q origin --delete "$branch"
 git branch -qd "$branch"
 
-# Every push to master is a release; it is part of landing the work.
-"$here/wait-ci.sh" release.yml "$(git rev-parse HEAD)"
+# Releasing is separate: bump the version, add its CHANGELOG section, land it, then push the tag vYYYY.M.N.

@@ -5,3 +5,6 @@ assets/wasm/
 # Shares, where a server started in the checkout kept them before --data
 # had a default outside it.
 /data/
+/.claude/
+/.superpowers/
+/docs/superpowers/
