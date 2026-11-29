@@ -1,0 +1,48 @@
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+# Every ignore needs a written reachability argument next to it.
+ignore = [
+  { id = "RUSTSEC-2023-0071", reason = "rsa comes in through openidconnect, which only verifies ID-token signatures with the provider's public keys; the Marvin attack needs private-key decryption." },
+  { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 is pulled in by p256/p384 under openidconnect for signature verification, which only handles public keys and public data." },
+  { id = "RUSTSEC-2026-0374", reason = "basic-toml is used by askama_derive at compile time to read askama.toml; it never parses untrusted input at runtime." },
+  { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained, with no known vulnerability and no safe upgrade; it comes in through oauth2 and openidconnect." },
+  { id = "RUSTSEC-2026-0459", reason = "libsqlite3-sys 0.38 (via rusqlite 0.40) bundles an SQLite older than 3.54. The flaw needs a crafted -wal file written by someone else next to a database the process opens. effractor-accounts only opens the accounts database it creates in its own data directory and never a user-supplied file. Remove when rusqlite moves to libsqlite3-sys 0.39." },
+]
+
+[licenses]
+version = 2
+# effractor's own crates are AGPL-3.0-or-later and unpublished; only dependencies are checked.
+private = { ignore = true }
+confidence-threshold = 0.9
+unused-allowed-license = "allow"
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "0BSD",
+  "CC0-1.0",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "MPL-2.0",
+  "OFL-1.1",
+  "CDLA-Permissive-2.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = ["https://github.com/overcuriousity/overcuriousity-dev-manifest"]

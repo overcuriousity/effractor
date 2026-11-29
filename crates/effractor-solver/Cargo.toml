@@ -2,6 +2,7 @@
 name = "effractor-solver"
 description = "Pure analyses: BDD, cut sets, Monte Carlo, importance, loss exceedance."
 version.workspace = true
+publish.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

@@ -1,9 +1,9 @@
 name: release
 
-# Every commit to master is a release.
+# A pushed tag vYYYY.M.N is a release; it must match Cargo.toml and CHANGELOG.md.
 on:
   push:
-    branches: [master]
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -37,20 +37,23 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup show
       # Also once, here where the toolchain already is: the binaries and the
       # release tag must name the same version.
       - name: version
         id: version
         run: |
-          base=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "effractor-server") | .version')
-          echo "version=$base+$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: Swatinem/rust-cache@v2
+          version="${GITHUB_REF_NAME#v}"
+          crate=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "effractor-server") | .version')
+          [ "$version" = "$crate" ] || { echo "Tag $GITHUB_REF_NAME does not match Cargo version $crate."; exit 1; }
+          grep -q "^## \\[$version\\]" CHANGELOG.md || { echo "CHANGELOG.md has no section for $version."; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: release-wasm
       - run: scripts/build-wasm.sh --fetch-cli
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wasm-bundle
           path: assets/wasm
@@ -66,14 +69,14 @@ jobs:
           - { target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm }
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo apt-get update && sudo apt-get install -y musl-tools
       - run: rustup show
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: release-${{ matrix.target }}
       # Into the embedded folder, before the build that embeds it.
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: wasm-bundle
           path: assets/wasm
@@ -91,7 +94,7 @@ jobs:
           # The bundle is inside: a binary without it serves a page that cannot solve.
           grep -qa "effractor_wasm_bg" "$bin"
           cp "$bin" effractor-${{ matrix.target }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: effractor-${{ matrix.target }}
           path: effractor-${{ matrix.target }}
@@ -103,8 +106,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           # The binaries; the wasm bundle is inside them already.
           pattern: effractor-*
@@ -119,8 +122,8 @@ jobs:
           cd dist
           sha256sum effractor-* > SHA256SUMS
           cat SHA256SUMS
-          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \
-            --notes "$(git log -1 --format=%B)" --latest effractor-* SHA256SUMS
+          awk "/^## \\[$VERSION\\]/{f=1;next} /^## \\[/{f=0} f" ../CHANGELOG.md > ../notes.md
+          gh release create "$tag" --title "$tag" --notes-file ../notes.md --latest effractor-* SHA256SUMS
 
   verify:
     # The README's promise, kept honest: a clean machine, the installer, a
@@ -128,7 +131,7 @@ jobs:
     needs: publish
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: |
           docker run --rm -v "$PWD/install.sh:/install.sh:ro" debian:stable-slim sh -euc '
             apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null

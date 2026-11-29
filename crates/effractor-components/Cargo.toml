@@ -2,6 +2,7 @@
 name = "effractor-components"
 description = "The bundled component library: its catalog, and the rules that turn an architecture into attack steps. No I/O."
 version.workspace = true
+publish.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
