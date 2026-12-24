@@ -14,7 +14,7 @@ indexmap = "2"
 # An event parser with source spans and nothing else: no serde, no I/O, no_std.
 # The format needs positions for diagnostics and says no to most of YAML, so it
 # reads events itself rather than accept a library's idea of a document.
-saphyr-parser = "0.1.0"
+saphyr-parser = "0.4.1"
 # To read a JSON text as it is written: a key said twice is kept twice, for
 # the reader to report, where a `serde_json::Value` keeps the last.
 serde = "1.0.229"
